@@ -45,4 +45,4 @@ Para cambiar los colores, edita las variables al inicio de `src/styles/global.cs
 1. ✅ Base del sitio
 2. ✅ Tier list de comps editada a mano (archivos Markdown)
 3. Notas del parche automáticas (GitHub Actions)
-4. Imágenes oficiales, filtros y estadísticas
+4. Imágenes oficiales (✅ campeones), filtros y estadísticas

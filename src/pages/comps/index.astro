@@ -2,6 +2,10 @@
 // Tier list: lee todas las comps y las agrupa por tier.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { campeonesRiot } from '../../lib/riot';
+
+const riot = await campeonesRiot();
+const imagen = (nombre: string) => riot.get(nombre.toLowerCase())?.imagen;
 
 const comps = await getCollection('comps');
 const tiers = ['S', 'A', 'B', 'C'] as const;
@@ -22,6 +26,11 @@ const porTier = tiers.map((t) => ({
         {g.comps.map((c) => (
           <a class="tarjeta" href={`/comps/${c.id}`}>
             <h2>{c.data.nombre}</h2>
+            <div class="caras">
+              {c.data.campeones.map((x) => imagen(x.nombre) && (
+                <img src={imagen(x.nombre)} alt={x.nombre} title={x.nombre} loading="lazy" class={x.carry ? 'carry' : ''} />
+              ))}
+            </div>
             <p>{c.data.estilo} · Carries: {c.data.campeones.filter((x) => x.carry).map((x) => x.nombre).join(', ') || '—'}</p>
           </a>
         ))}
@@ -38,4 +47,7 @@ const porTier = tiers.map((t) => ({
   .tier-B { background: #ffdf7f; }
   .tier-C { background: #bfff7f; }
   .lista { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
+  .caras { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.5rem 0; }
+  .caras img { width: 36px; height: 36px; object-fit: cover; object-position: 75% 20%; border-radius: 6px; border: 1px solid var(--borde); }
+  .caras img.carry { border: 2px solid var(--oro); }
 </style>
