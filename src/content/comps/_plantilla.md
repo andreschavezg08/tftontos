@@ -13,7 +13,6 @@ campeones:
     # Items: nombre en español ("Filo del Infinito") o id en inglés ("InfinityEdge")
     items: [Filo del Infinito, Espadafuria de Guinsoo, La Sanguinaria]
     # Posición en el tablero: [fila, columna]. Fila 1 = frente, 4 = atrás. Columnas 1 a 7.
-    # Tip: acomódalos en el tablero de la página y usa "Copiar posiciones".
     posicion: [4, 1]
   - nombre: Otro campeón
     coste: 2

@@ -1,6 +1,7 @@
 ---
-// Tablero de TFT: 4 filas x 7 hexágonos. Recibe los campeones con su posición inicial
-// y en el navegador permite moverlos para probar otros acomodos.
+// Tablero de TFT: 4 filas x 7 hexágonos. Muestra a cada campeón en la posición
+// que tiene en el Markdown de la comp. Es solo de lectura: se genera al construir el sitio,
+// así que aparece al instante, sin JavaScript.
 interface Unidad {
   nombre: string;
   imagen?: string;
@@ -13,168 +14,53 @@ const { unidades } = Astro.props;
 
 const FILAS = 4;
 const COLUMNAS = 7;
-// Pasamos los datos al JavaScript del navegador como texto JSON en un atributo.
-const datos = JSON.stringify(unidades);
+// Busca qué campeón está en una fila y columna (o undefined si el hexágono está vacío).
+const en = (f: number, c: number) => unidades.find((u) => u.posicion?.[0] === f && u.posicion?.[1] === c);
 ---
-<div class="tablero-caja" data-unidades={datos}>
-  <p class="ayuda">Toca un campeón y luego un hexágono para moverlo. Si el hexágono está ocupado, se intercambian.</p>
+<div class="tablero-caja">
   <div class="enemigo">▲ Enemigo</div>
   <div class="tablero">
     {Array.from({ length: FILAS }, (_, f) => (
       <div class={`fila ${f % 2 === 1 ? 'desfasada' : ''}`}>
-        {Array.from({ length: COLUMNAS }, (_, c) => (
-          <div class="hex" data-fila={f + 1} data-col={c + 1}></div>
-        ))}
+        {Array.from({ length: COLUMNAS }, (_, c) => {
+          const u = en(f + 1, c + 1);
+          return (
+            <div class="hex">
+              {u && (
+                <div class={`ficha coste-${u.coste ?? 0} ${u.carry ? 'carry' : ''}`} title={u.nombre}>
+                  {u.imagen && <img src={u.imagen} alt="" />}
+                  <span>{u.nombre}</span>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     ))}
   </div>
-  <div class="banca-titulo">Banca</div>
-  <div class="banca"></div>
-  <div class="botones">
-    <button type="button" class="reiniciar">Reiniciar</button>
-    <button type="button" class="copiar">Copiar posiciones</button>
-  </div>
-  <pre class="salida" hidden></pre>
 </div>
 
-<script>
-  type Unidad = { nombre: string; imagen?: string; coste?: number; carry: boolean; posicion?: [number, number] };
-
-  document.querySelectorAll<HTMLElement>('.tablero-caja').forEach((caja) => {
-    const original: Unidad[] = JSON.parse(caja.dataset.unidades ?? '[]');
-    // Copia de trabajo: aquí guardamos dónde está cada campeón ahora mismo.
-    let unidades: Unidad[] = structuredClone(original);
-    let seleccionado: number | null = null;
-    const banca = caja.querySelector<HTMLElement>('.banca')!;
-    const salida = caja.querySelector<HTMLElement>('.salida')!;
-
-    // Crea el "token" (la ficha) de un campeón.
-    function ficha(u: Unidad, i: number): HTMLElement {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = `ficha coste-${u.coste ?? 0}${u.carry ? ' carry' : ''}${seleccionado === i ? ' elegida' : ''}`;
-      el.title = u.nombre;
-      if (u.imagen) {
-        const img = document.createElement('img');
-        img.src = u.imagen;
-        img.alt = '';
-        img.onerror = () => img.remove(); // si la imagen no carga, solo se ve el nombre
-        el.append(img);
-      }
-      const nombre = document.createElement('span');
-      nombre.textContent = u.nombre;
-      el.append(nombre);
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (seleccionado === null) seleccionado = i;
-        else if (seleccionado === i) seleccionado = null;
-        else {
-          // Ya había uno elegido: intercambiamos sus lugares.
-          const a = unidades[seleccionado].posicion;
-          unidades[seleccionado].posicion = unidades[i].posicion;
-          unidades[i].posicion = a;
-          seleccionado = null;
-        }
-        dibujar();
-      });
-      return el;
-    }
-
-    // Vuelve a pintar todo el tablero según el estado actual.
-    function dibujar() {
-      caja.querySelectorAll('.hex').forEach((h) => (h.innerHTML = ''));
-      banca.innerHTML = '';
-      unidades.forEach((u, i) => {
-        if (u.posicion) {
-          const [f, c] = u.posicion;
-          caja.querySelector(`.hex[data-fila="${f}"][data-col="${c}"]`)?.append(ficha(u, i));
-        } else {
-          banca.append(ficha(u, i));
-        }
-      });
-      caja.classList.toggle('moviendo', seleccionado !== null);
-    }
-
-    // Clic en un hexágono vacío: mueve ahí al campeón elegido.
-    caja.querySelectorAll<HTMLElement>('.hex').forEach((hex) => {
-      hex.addEventListener('click', () => {
-        if (seleccionado === null) return;
-        unidades[seleccionado].posicion = [Number(hex.dataset.fila), Number(hex.dataset.col)];
-        seleccionado = null;
-        dibujar();
-      });
-    });
-
-    // Clic en la banca: regresa al campeón elegido a la banca.
-    banca.addEventListener('click', () => {
-      if (seleccionado === null) return;
-      unidades[seleccionado].posicion = undefined;
-      seleccionado = null;
-      dibujar();
-    });
-
-    caja.querySelector('.reiniciar')!.addEventListener('click', () => {
-      unidades = structuredClone(original);
-      seleccionado = null;
-      salida.hidden = true;
-      dibujar();
-    });
-
-    // Genera el texto para pegar en el Markdown de la comp.
-    caja.querySelector<HTMLButtonElement>('.copiar')!.addEventListener('click', async (e) => {
-      const texto = unidades
-        .map((u) => `${u.nombre}: ${u.posicion ? `posicion: [${u.posicion[0]}, ${u.posicion[1]}]` : '(en la banca)'}`)
-        .join('\n');
-      salida.textContent = texto;
-      salida.hidden = false;
-      const boton = e.currentTarget as HTMLButtonElement;
-      try {
-        await navigator.clipboard.writeText(texto);
-        boton.textContent = '¡Copiado!';
-      } catch {
-        boton.textContent = 'Cópialo de abajo';
-      }
-      setTimeout(() => (boton.textContent = 'Copiar posiciones'), 1500);
-    });
-
-    dibujar();
-  });
-</script>
-
-<style is:global>
-  /* is:global porque las fichas se crean con JavaScript y no reciben el estilo "aislado" de Astro.
-     Por eso todos los selectores empiezan con .tablero-caja, para no afectar al resto del sitio. */
+<style>
   .tablero-caja { --hex: min(12vw, 76px); margin: 1rem 0 2rem; }
-  .tablero-caja .ayuda { color: var(--tenue); font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .tablero-caja .enemigo, .tablero-caja .banca-titulo { color: var(--tenue); font-size: 0.8rem; text-align: center; margin: 0.25rem 0; }
-  .tablero-caja .tablero { display: flex; flex-direction: column; align-items: center; padding: 0.5rem; background: #10162a; border: 1px solid var(--borde); border-radius: 10px; }
-  .tablero-caja .fila { display: flex; gap: 4px; margin-top: calc(var(--hex) * -0.2); }
-  .tablero-caja .fila:first-child { margin-top: 0; }
+  .enemigo { color: var(--tenue); font-size: 0.8rem; text-align: center; margin: 0.25rem 0; }
+  .tablero { display: flex; flex-direction: column; align-items: center; padding: 0.5rem 0.5rem 0.5rem 0; background: #10162a; border: 1px solid var(--borde); border-radius: 10px; }
+  .fila { display: flex; gap: 4px; margin-top: calc(var(--hex) * -0.2); }
+  .fila:first-child { margin-top: 0; }
   /* Las filas pares se recorren medio hexágono, como en el juego */
-  .tablero-caja .fila.desfasada { transform: translateX(calc(var(--hex) / 2 + 2px)); }
-  .tablero-caja .hex {
+  .fila.desfasada { transform: translateX(calc(var(--hex) / 2 + 2px)); }
+  .hex {
     width: var(--hex); height: calc(var(--hex) * 1.15);
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-    background: #232c45; display: grid; place-items: center; cursor: pointer;
+    background: #232c45;
   }
-  .tablero-caja.moviendo .hex:empty { background: #2f3b5e; }
-  .tablero-caja.moviendo .hex:empty:hover { background: #46527a; }
-  .tablero-caja .ficha {
-    all: unset; box-sizing: border-box; cursor: pointer; position: relative;
-    width: 100%; height: 100%; display: grid; place-items: center; text-align: center;
-    background: var(--tarjeta); color: var(--texto); font-size: clamp(9px, 1.6vw, 12px); font-weight: 700;
+  .ficha {
+    position: relative; width: 100%; height: 100%; display: grid; place-items: center;
+    color: var(--texto); font-size: clamp(9px, 1.6vw, 12px); font-weight: 700;
   }
-  .tablero-caja .ficha img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 20%; }
-  .tablero-caja .ficha span { position: relative; background: rgba(0, 0, 0, 0.65); padding: 0 3px; border-radius: 3px; }
-  .tablero-caja .ficha img ~ span { margin-top: 55%; }
-  .tablero-caja .ficha.coste-1 { background: #6b7385; } .tablero-caja .ficha.coste-2 { background: #178a43; } .tablero-caja .ficha.coste-3 { background: #1f6fc4; }
-  .tablero-caja .ficha.coste-4 { background: #8a2cc0; } .tablero-caja .ficha.coste-5 { background: #c48a1c; }
-  .tablero-caja .ficha.carry span { color: var(--oro); }
-  .tablero-caja .ficha.elegida { outline: 3px solid var(--oro); outline-offset: -3px; filter: brightness(1.25); }
-  .tablero-caja .banca { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: calc(var(--hex) + 12px); padding: 6px; border: 1px dashed var(--borde); border-radius: 10px; }
-  .tablero-caja .banca .ficha { width: var(--hex); height: var(--hex); border-radius: 8px; overflow: hidden; }
-  .tablero-caja .botones { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.75rem; }
-  .tablero-caja .botones button { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; min-height: 44px; }
-  .tablero-caja .botones .copiar { background: var(--oro); color: var(--fondo); border: 0; }
-  .tablero-caja .salida { background: var(--tarjeta); border: 1px solid var(--borde); padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; white-space: pre-wrap; }
+  .ficha img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 20%; }
+  .ficha span { position: relative; background: rgba(0, 0, 0, 0.65); padding: 0 3px; border-radius: 3px; }
+  .ficha img ~ span { margin-top: 55%; }
+  .coste-1 { background: #6b7385; } .coste-2 { background: #178a43; } .coste-3 { background: #1f6fc4; }
+  .coste-4 { background: #8a2cc0; } .coste-5 { background: #c48a1c; }
+  .carry span { color: var(--oro); }
 </style>
