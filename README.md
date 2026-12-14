@@ -26,6 +26,13 @@ public/        Archivos que se sirven tal cual (íconos, imágenes)
 Para agregar una sección al menú, edita la lista `links` en `src/components/Nav.astro`.
 Para cambiar los colores, edita las variables al inicio de `src/styles/global.css`.
 
+## Cómo agregar o editar una comp
+
+1. Copia `src/content/comps/_plantilla.md` y renómbrala sin el `_`, por ejemplo `mi-comp.md`.
+2. Llena los datos de arriba (entre las líneas `---`) y escribe abajo cómo jugarla.
+3. Guarda. Con `npm run dev` corriendo, verás la comp en `/comps` al instante.
+   Si te falta un dato obligatorio o escribes mal el tier, Astro te dirá exactamente qué falló.
+
 ## Publicarlo gratis (Netlify)
 
 1. Entra a [app.netlify.com](https://app.netlify.com) con tu cuenta de GitHub.
@@ -36,6 +43,6 @@ Para cambiar los colores, edita las variables al inicio de `src/styles/global.cs
 ## Plan
 
 1. ✅ Base del sitio
-2. Tier list de comps editada a mano (archivos Markdown)
+2. ✅ Tier list de comps editada a mano (archivos Markdown)
 3. Notas del parche automáticas (GitHub Actions)
 4. Imágenes oficiales, filtros y estadísticas

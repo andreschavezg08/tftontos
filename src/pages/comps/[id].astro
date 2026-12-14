@@ -1,0 +1,57 @@
+---
+// Página de detalle. El nombre [id] entre corchetes significa "ruta dinámica":
+// Astro crea una página por cada comp usando getStaticPaths.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CopiarCodigo from '../../components/CopiarCodigo.astro';
+
+export async function getStaticPaths() {
+  const comps = await getCollection('comps');
+  return comps.map((comp) => ({ params: { id: comp.id }, props: { comp } }));
+}
+
+const { comp } = Astro.props;
+const { Content } = await render(comp); // convierte el Markdown en HTML
+const d = comp.data;
+---
+<Base titulo={d.nombre} descripcion={`Cómo jugar ${d.nombre} en TFT`}>
+  <p><a href="/comps">← Tier list</a></p>
+  <h1>{d.nombre} <span class={`badge tier-${d.tier}`}>Tier {d.tier}</span></h1>
+  <p class="meta">{d.estilo} · Actualizado {d.actualizado.toLocaleDateString('es-MX', { timeZone: 'UTC' })}</p>
+
+  {d.codigo && <CopiarCodigo codigo={d.codigo} />}
+
+  <h2>Campeones</h2>
+  <ul class="campeones">
+    {d.campeones.map((c) => (
+      <li class={c.carry ? 'carry' : ''}>
+        <strong>{c.nombre}</strong>
+        {c.coste && <span class="coste">{c.coste}★</span>}
+        {c.carry && <span class="etiqueta">Carry</span>}
+        {c.items.length > 0 && <div class="items">{c.items.join(' · ')}</div>}
+      </li>
+    ))}
+  </ul>
+
+  {d.aumentos.length > 0 && (
+    <>
+      <h2>Aumentos recomendados</h2>
+      <ul>{d.aumentos.map((a) => <li>{a}</li>)}</ul>
+    </>
+  )}
+
+  <h2>Cómo jugarla</h2>
+  <Content />
+</Base>
+
+<style>
+  .meta { color: var(--tenue); }
+  .badge { font-size: 0.9rem; padding: 0.15rem 0.6rem; border-radius: 6px; color: var(--fondo); vertical-align: middle; }
+  .tier-S { background: #ff7f7f; } .tier-A { background: #ffbf7f; } .tier-B { background: #ffdf7f; } .tier-C { background: #bfff7f; }
+  .campeones { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .campeones li { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 0.75rem; }
+  .campeones li.carry { border-color: var(--oro); }
+  .coste { margin-left: 0.4rem; color: var(--tenue); font-size: 0.85rem; }
+  .etiqueta { margin-left: 0.4rem; font-size: 0.75rem; background: var(--oro); color: var(--fondo); padding: 0.05rem 0.4rem; border-radius: 4px; font-weight: 700; }
+  .items { color: var(--tenue); font-size: 0.85rem; margin-top: 0.25rem; }
+</style>

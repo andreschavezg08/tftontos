@@ -1,0 +1,31 @@
+// Aquí definimos las "colecciones" de contenido. Una colección es una carpeta de archivos
+// Markdown que comparten el mismo formato. Astro revisa que cada archivo cumpla el esquema
+// y si falta algo te avisa al correr `npm run dev` o `npm run build`.
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const comps = defineCollection({
+  // Lee todos los .md de src/content/comps, menos los que empiezan con "_" (como la plantilla).
+  loader: glob({ pattern: ['**/*.md', '!**/_*.md'], base: './src/content/comps' }),
+  schema: z.object({
+    nombre: z.string(),
+    tier: z.enum(['S', 'A', 'B', 'C']),
+    estilo: z.string(), // Fast 8, Reroll, Lose streak...
+    set: z.string(), // ej. "TFTSet19"
+    codigo: z.string().optional(), // código del planificador de equipos del juego
+    campeones: z.array(
+      z.object({
+        nombre: z.string(),
+        coste: z.number().int().min(1).max(5).optional(),
+        carry: z.boolean().default(false),
+        items: z.array(z.string()).default([]),
+      }),
+    ),
+    aumentos: z.array(z.string()).default([]),
+    orden: z.number().default(0), // para ordenar dentro del mismo tier (menor = primero)
+    actualizado: z.coerce.date(),
+  }),
+});
+
+export const collections = { comps };

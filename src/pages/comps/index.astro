@@ -1,0 +1,41 @@
+---
+// Tier list: lee todas las comps y las agrupa por tier.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const comps = await getCollection('comps');
+const tiers = ['S', 'A', 'B', 'C'] as const;
+const porTier = tiers.map((t) => ({
+  tier: t,
+  comps: comps.filter((c) => c.data.tier === t).sort((a, b) => a.data.orden - b.data.orden),
+}));
+---
+<Base titulo="Comps" descripcion="Tier list de composiciones de Teamfight Tactics">
+  <h1>Tier list de comps</h1>
+
+  {comps.length === 0 && <p class="pronto">Todavía no hay comps. ¡Pronto!</p>}
+
+  {porTier.filter((g) => g.comps.length > 0).map((g) => (
+    <section class="fila">
+      <div class={`letra tier-${g.tier}`}>{g.tier}</div>
+      <div class="lista">
+        {g.comps.map((c) => (
+          <a class="tarjeta" href={`/comps/${c.id}`}>
+            <h2>{c.data.nombre}</h2>
+            <p>{c.data.estilo} · Carries: {c.data.campeones.filter((x) => x.carry).map((x) => x.nombre).join(', ') || '—'}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .fila { display: flex; gap: 1rem; margin: 1.25rem 0; align-items: stretch; }
+  .letra { flex: 0 0 64px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; border-radius: 10px; color: var(--fondo); }
+  .tier-S { background: #ff7f7f; }
+  .tier-A { background: #ffbf7f; }
+  .tier-B { background: #ffdf7f; }
+  .tier-C { background: #bfff7f; }
+  .lista { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
+</style>

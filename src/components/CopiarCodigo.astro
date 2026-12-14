@@ -1,0 +1,26 @@
+---
+// Botón que copia el código del planificador al portapapeles.
+interface Props { codigo: string }
+const { codigo } = Astro.props;
+---
+<div class="codigo">
+  <code>{codigo}</code>
+  <button type="button" data-codigo={codigo}>Copiar código</button>
+</div>
+
+<script>
+  // Este JavaScript corre en el navegador. Busca todos los botones y les agrega la acción de copiar.
+  document.querySelectorAll<HTMLButtonElement>('.codigo button').forEach((boton) => {
+    boton.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(boton.dataset.codigo ?? '');
+      boton.textContent = '¡Copiado!';
+      setTimeout(() => (boton.textContent = 'Copiar código'), 1500);
+    });
+  });
+</script>
+
+<style>
+  .codigo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+  code { background: var(--tarjeta); border: 1px solid var(--borde); padding: 0.4rem 0.6rem; border-radius: 6px; font-size: 0.85rem; word-break: break-all; }
+  button { background: var(--oro); color: var(--fondo); border: 0; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+</style>
