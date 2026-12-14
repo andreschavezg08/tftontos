@@ -1,0 +1,31 @@
+---
+// Plantilla común a todas las páginas: <head>, navegación y pie.
+// Cada página le pasa un título y su contenido va donde está <slot />.
+import Nav from '../components/Nav.astro';
+import '../styles/global.css';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+}
+const { titulo, descripcion = 'Meta y composiciones de Teamfight Tactics' } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo} · TFTONTOS</title>
+  </head>
+  <body>
+    <Nav />
+    <main>
+      <slot />
+    </main>
+    <footer>
+      TFTONTOS no está afiliado con Riot Games. Teamfight Tactics es marca de Riot Games, Inc.
+    </footer>
+  </body>
+</html>

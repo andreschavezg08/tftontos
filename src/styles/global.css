@@ -1,0 +1,48 @@
+/* Estilos globales. Las variables de color están arriba para cambiar el tema fácilmente. */
+:root {
+  --fondo: #0b0f19;
+  --tarjeta: #151b2b;
+  --texto: #e6e8ee;
+  --tenue: #9aa3b5;
+  --oro: #c89b3c;
+  --borde: #263049;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+
+a { color: var(--oro); }
+
+.nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.5rem; background: var(--tarjeta); border-bottom: 1px solid var(--borde);
+}
+.nav .logo { font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.2rem; }
+.nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0; padding: 0; }
+.nav ul a { color: var(--tenue); text-decoration: none; font-weight: 500; }
+.nav ul a:hover, .nav ul a.activo { color: var(--texto); }
+
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 2rem; }
+.tarjeta {
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 1.25rem;
+  text-decoration: none; color: var(--texto); transition: border-color 0.15s;
+}
+.tarjeta:hover { border-color: var(--oro); }
+.tarjeta h2 { margin: 0 0 0.25rem; font-size: 1.15rem; color: var(--oro); }
+.tarjeta p { margin: 0; color: var(--tenue); font-size: 0.95rem; }
+
+.pronto { color: var(--tenue); font-style: italic; }
+
+footer { text-align: center; padding: 1.5rem; color: var(--tenue); font-size: 0.8rem; border-top: 1px solid var(--borde); }

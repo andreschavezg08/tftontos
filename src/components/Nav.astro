@@ -1,0 +1,21 @@
+---
+// Barra de navegación. Para agregar una sección nueva, solo añade un objeto a esta lista.
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/comps', label: 'Comps' },
+  { href: '/items', label: 'Items' },
+  { href: '/aumentos', label: 'Aumentos' },
+  { href: '/parches', label: 'Parches' },
+];
+
+// Astro.url nos dice en qué página estamos, para resaltar el enlace activo.
+const actual = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<nav class="nav">
+  <a href="/" class="logo">TFTONTOS</a>
+  <ul>
+    {links.map((l) => (
+      <li><a href={l.href} class={actual === l.href ? 'activo' : ''}>{l.label}</a></li>
+    ))}
+  </ul>
+</nav>

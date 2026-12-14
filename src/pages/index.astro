@@ -1,0 +1,25 @@
+---
+// Página de inicio. En Astro, cada archivo dentro de src/pages se convierte en una ruta:
+// index.astro -> "/", comps.astro -> "/comps", etc.
+import Base from '../layouts/Base.astro';
+
+const secciones = [
+  { href: '/comps', titulo: 'Comps', texto: 'Tier list de composiciones del parche actual y cómo jugarlas.' },
+  { href: '/items', titulo: 'Items', texto: 'Qué items construir y en qué campeones.' },
+  { href: '/aumentos', titulo: 'Aumentos', texto: 'Los mejores aumentos y cuándo elegirlos.' },
+  { href: '/parches', titulo: 'Parches', texto: 'Notas de cada parche, actualizadas automáticamente.' },
+];
+---
+<Base titulo="Inicio">
+  <h1>Domina el meta de Teamfight Tactics</h1>
+  <p>Composiciones, items y aumentos explicados de forma clara, al día con cada parche.</p>
+
+  <div class="tarjetas">
+    {secciones.map((s) => (
+      <a class="tarjeta" href={s.href}>
+        <h2>{s.titulo}</h2>
+        <p>{s.texto}</p>
+      </a>
+    ))}
+  </div>
+</Base>
