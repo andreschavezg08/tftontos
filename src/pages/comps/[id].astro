@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CopiarCodigo from '../../components/CopiarCodigo.astro';
 import Tablero from '../../components/Tablero.astro';
+import TarjetaCampeon from '../../components/TarjetaCampeon.astro';
 import { campeonesRiot, itemsRiot, normalizar } from '../../lib/riot';
 
 export async function getStaticPaths() {
@@ -27,6 +28,11 @@ const campeones = d.campeones.map((c) => {
   });
   return { ...c, items, coste: c.coste ?? r?.coste, imagen: r?.imagen };
 });
+
+// Separamos la comp base (hasta nivel 8) de los campeones que se agregan después.
+const base = campeones.filter((c) => !c.nivel);
+const extras = campeones.filter((c) => c.nivel);
+const nivelesExtra = [...new Set(extras.map((c) => c.nivel!))].sort();
 ---
 <Base titulo={d.nombre} descripcion={`Cómo jugar ${d.nombre} en TFT`}>
   <p><a href="/comps">← Tier list</a></p>
@@ -36,28 +42,26 @@ const campeones = d.campeones.map((c) => {
   {d.codigo && <CopiarCodigo codigo={d.codigo} />}
 
   <h2>Posicionamiento</h2>
-  <Tablero unidades={campeones.map(({ nombre, imagen, coste, carry, posicion }) => ({ nombre, imagen, coste, carry, posicion }))} />
+  <Tablero unidades={base.map(({ nombre, imagen, coste, carry, posicion }) => ({ nombre, imagen, coste, carry, posicion }))} />
 
   <h2>Campeones</h2>
   <ul class="campeones">
-    {campeones.map((c) => (
-      <li class={`${c.carry ? 'carry' : ''} coste-${c.coste ?? 0}`}>
-        {c.imagen && <img src={c.imagen} alt={c.nombre} loading="lazy" />}
-        <strong>{c.nombre}</strong>
-        {c.coste && <span class="coste">{c.coste} oro</span>}
-        {c.carry && <span class="etiqueta">Carry</span>}
-        {c.items.length > 0 && (
-          <div class="items">
-            {c.items.map((it) =>
-              it.imagen
-                ? <img src={it.imagen} alt={it.nombre} title={it.nombre} loading="lazy" />
-                : <span>{it.nombre}</span>,
-            )}
-          </div>
-        )}
-      </li>
+    {base.map((c) => (
+      <TarjetaCampeon c={c} />
     ))}
   </ul>
+
+  {nivelesExtra.map((n) => (
+    <>
+      <h2>Nivel {n}</h2>
+      <p class="meta">Agrégalos al llegar a nivel {n}.</p>
+      <ul class="campeones">
+        {extras.filter((c) => c.nivel === n).map((c) => (
+          <TarjetaCampeon c={c} />
+        ))}
+      </ul>
+    </>
+  ))}
 
   {d.aumentos.length > 0 && (
     <>
@@ -75,15 +79,4 @@ const campeones = d.campeones.map((c) => {
   .badge { font-size: 0.9rem; padding: 0.15rem 0.6rem; border-radius: 6px; color: var(--fondo); vertical-align: middle; }
   .tier-S { background: #ff7f7f; } .tier-A { background: #ffbf7f; } .tier-B { background: #ffdf7f; } .tier-C { background: #bfff7f; }
   .campeones { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
-  .campeones li { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 0.75rem; }
-  .campeones li { border-top-width: 4px; }
-  .campeones img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 75% 20%; border-radius: 6px; display: block; margin-bottom: 0.5rem; }
-  /* Color del borde según el coste, como en el juego */
-  .coste-1 { border-top-color: #9aa3b5 !important; } .coste-2 { border-top-color: #1db954 !important; }
-  .coste-3 { border-top-color: #2d8cf0 !important; } .coste-4 { border-top-color: #b23cf0 !important; }
-  .coste-5 { border-top-color: #f0b232 !important; }
-  .coste { margin-left: 0.4rem; color: var(--tenue); font-size: 0.85rem; }
-  .etiqueta { margin-left: 0.4rem; font-size: 0.75rem; background: var(--oro); color: var(--fondo); padding: 0.05rem 0.4rem; border-radius: 4px; font-weight: 700; }
-  .items { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; color: var(--tenue); font-size: 0.85rem; margin-top: 0.4rem; }
-  .items img { width: 32px; height: 32px; aspect-ratio: 1; object-position: center; margin: 0; border-radius: 4px; border: 1px solid var(--borde); }
 </style>

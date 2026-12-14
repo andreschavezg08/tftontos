@@ -25,6 +25,8 @@ campeones:
     posicion: [3, 1]
   - nombre: Ziggs
     posicion: [4, 7]
+  - nombre: Taliyah
+    nivel: 9
 aumentos: []
 orden: 1
 actualizado: 2026-12-14

@@ -22,6 +22,9 @@ const comps = defineCollection({
         items: z.array(z.string()).default([]),
         // Lugar en el tablero: [fila, columna]. Fila 1 = primera línea (frente), 4 = última.
         // Columna 1 a 7, de izquierda a derecha. Si no la pones, el campeón queda en la banca.
+        // Nivel en el que se agrega este campeón. Si es mayor a 8 sale en "Después de nivel 8"
+        // en lugar del tablero principal. Si no lo pones, es parte de la comp base.
+        nivel: z.number().int().min(9).max(10).optional(),
         posicion: z.tuple([z.number().int().min(1).max(4), z.number().int().min(1).max(7)]).optional(),
       }),
     ),

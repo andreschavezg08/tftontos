@@ -16,6 +16,9 @@ campeones:
     posicion: [4, 1]
   - nombre: Otro campeón
     coste: 2
+  # Campeón que se agrega después de nivel 8:
+  - nombre: Campeón de nivel 9
+    nivel: 9
 aumentos: [Aumento 1, Aumento 2]
 orden: 1
 actualizado: 2026-12-14

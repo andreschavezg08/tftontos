@@ -1,0 +1,42 @@
+---
+// Tarjeta de un campeón: imagen, nombre, coste, etiqueta de carry e items.
+// La usamos tanto para la comp base como para los campeones de nivel 9 y 10.
+interface Props {
+  c: {
+    nombre: string;
+    imagen?: string;
+    coste?: number;
+    carry: boolean;
+    items: { nombre: string; imagen?: string }[];
+  };
+}
+const { c } = Astro.props;
+---
+<li class={`${c.carry ? 'carry' : ''} coste-${c.coste ?? 0}`}>
+  {c.imagen && <img src={c.imagen} alt={c.nombre} loading="lazy" />}
+  <strong>{c.nombre}</strong>
+  {c.coste && <span class="coste">{c.coste} oro</span>}
+  {c.carry && <span class="etiqueta">Carry</span>}
+  {c.items.length > 0 && (
+    <div class="items">
+      {c.items.map((it) =>
+        it.imagen
+          ? <img src={it.imagen} alt={it.nombre} title={it.nombre} loading="lazy" />
+          : <span>{it.nombre}</span>,
+      )}
+    </div>
+  )}
+</li>
+
+<style>
+  li { background: var(--tarjeta); border: 1px solid var(--borde); border-top-width: 4px; border-radius: 8px; padding: 0.75rem; }
+  li > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 75% 20%; border-radius: 6px; display: block; margin-bottom: 0.5rem; }
+  /* Color del borde según el coste, como en el juego */
+  .coste-1 { border-top-color: #9aa3b5; } .coste-2 { border-top-color: #1db954; }
+  .coste-3 { border-top-color: #2d8cf0; } .coste-4 { border-top-color: #b23cf0; }
+  .coste-5 { border-top-color: #f0b232; }
+  .coste { margin-left: 0.4rem; color: var(--tenue); font-size: 0.85rem; }
+  .etiqueta { margin-left: 0.4rem; font-size: 0.75rem; background: var(--oro); color: var(--fondo); padding: 0.05rem 0.4rem; border-radius: 4px; font-weight: 700; }
+  .items { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; color: var(--tenue); font-size: 0.85rem; margin-top: 0.4rem; }
+  .items img { width: 32px; height: 32px; aspect-ratio: 1; object-position: center; margin: 0; border-radius: 4px; border: 1px solid var(--borde); }
+</style>

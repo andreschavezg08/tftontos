@@ -27,7 +27,7 @@ const porTier = tiers.map((t) => ({
           <a class="tarjeta" href={`/comps/${c.id}`}>
             <h2>{c.data.nombre}</h2>
             <div class="caras">
-              {c.data.campeones.map((x) => imagen(x.nombre) && (
+              {c.data.campeones.filter((x) => !x.nivel).map((x) => imagen(x.nombre) && (
                 <img src={imagen(x.nombre)} alt={x.nombre} title={x.nombre} loading="lazy" class={x.carry ? 'carry' : ''} />
               ))}
             </div>
