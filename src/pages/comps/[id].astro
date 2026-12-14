@@ -4,7 +4,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CopiarCodigo from '../../components/CopiarCodigo.astro';
-import { campeonesRiot } from '../../lib/riot';
+import { campeonesRiot, itemsRiot, normalizar } from '../../lib/riot';
 
 export async function getStaticPaths() {
   const comps = await getCollection('comps');
@@ -17,9 +17,14 @@ const d = comp.data;
 
 // Unimos lo que escribiste en el Markdown con los datos oficiales (imagen y coste).
 const riot = await campeonesRiot();
+const itemsOficiales = await itemsRiot();
 const campeones = d.campeones.map((c) => {
   const r = riot.get(c.nombre.toLowerCase());
-  return { ...c, coste: c.coste ?? r?.coste, imagen: r?.imagen };
+  const items = c.items.map((nombre) => {
+    const it = itemsOficiales.get(normalizar(nombre));
+    return { nombre: it?.nombre ?? nombre, imagen: it?.imagen };
+  });
+  return { ...c, items, coste: c.coste ?? r?.coste, imagen: r?.imagen };
 });
 ---
 <Base titulo={d.nombre} descripcion={`Cómo jugar ${d.nombre} en TFT`}>
@@ -37,7 +42,15 @@ const campeones = d.campeones.map((c) => {
         <strong>{c.nombre}</strong>
         {c.coste && <span class="coste">{c.coste} oro</span>}
         {c.carry && <span class="etiqueta">Carry</span>}
-        {c.items.length > 0 && <div class="items">{c.items.join(' · ')}</div>}
+        {c.items.length > 0 && (
+          <div class="items">
+            {c.items.map((it) =>
+              it.imagen
+                ? <img src={it.imagen} alt={it.nombre} title={it.nombre} loading="lazy" />
+                : <span>{it.nombre}</span>,
+            )}
+          </div>
+        )}
       </li>
     ))}
   </ul>
@@ -68,5 +81,6 @@ const campeones = d.campeones.map((c) => {
   .coste-5 { border-top-color: #f0b232 !important; }
   .coste { margin-left: 0.4rem; color: var(--tenue); font-size: 0.85rem; }
   .etiqueta { margin-left: 0.4rem; font-size: 0.75rem; background: var(--oro); color: var(--fondo); padding: 0.05rem 0.4rem; border-radius: 4px; font-weight: 700; }
-  .items { color: var(--tenue); font-size: 0.85rem; margin-top: 0.25rem; }
+  .items { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; color: var(--tenue); font-size: 0.85rem; margin-top: 0.4rem; }
+  .items img { width: 32px; height: 32px; aspect-ratio: 1; object-position: center; margin: 0; border-radius: 4px; border: 1px solid var(--borde); }
 </style>

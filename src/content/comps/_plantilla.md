@@ -10,7 +10,8 @@ campeones:
   - nombre: Campeón carry
     coste: 4
     carry: true
-    items: [Item 1, Item 2, Item 3]
+    # Items: nombre en español ("Filo del Infinito") o id en inglés ("InfinityEdge")
+    items: [Filo del Infinito, Espadafuria de Guinsoo, La Sanguinaria]
   - nombre: Otro campeón
     coste: 2
 aumentos: [Aumento 1, Aumento 2]
