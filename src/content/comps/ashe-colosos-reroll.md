@@ -7,8 +7,11 @@ codigo: "023f23f041643043f44242e444000000TFTSet19"
 campeones:
   - nombre: Ashe
     carry: true
+    items: [Filo del Infinito, Último Suspiro, Mejora roja]
   - nombre: Annie
+    items: [Armadura Pétrea, Armadura Pétrea, Crownguard]
   - nombre: Lulu
+    items: [Lanza de Shojin, Báculo del Arcángel, Mejora Azul]
   - nombre: Taric
   - nombre: Yorick
   - nombre: Zac
