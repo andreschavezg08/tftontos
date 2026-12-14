@@ -8,15 +8,23 @@ campeones:
   - nombre: Ashe
     carry: true
     items: [Filo del Infinito, Último Suspiro, Mejora roja]
+    posicion: [4, 1]
   - nombre: Annie
     items: [Armadura Pétrea, Armadura Pétrea, Crownguard]
+    posicion: [1, 3]
   - nombre: Lulu
     items: [Lanza de Shojin, Báculo del Arcángel, Mejora Azul]
+    posicion: [4, 2]
   - nombre: Taric
+    posicion: [2, 2]
   - nombre: Yorick
+    posicion: [2, 1]
   - nombre: Zac
+    posicion: [3, 3]
   - nombre: Syndra
+    posicion: [3, 1]
   - nombre: Ziggs
+    posicion: [4, 7]
 aumentos: []
 orden: 1
 actualizado: 2026-12-14
