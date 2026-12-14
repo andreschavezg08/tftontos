@@ -20,6 +20,9 @@ const comps = defineCollection({
         coste: z.number().int().min(1).max(5).optional(),
         carry: z.boolean().default(false),
         items: z.array(z.string()).default([]),
+        // Lugar en el tablero: [fila, columna]. Fila 1 = primera línea (frente), 4 = última.
+        // Columna 1 a 7, de izquierda a derecha. Si no la pones, el campeón queda en la banca.
+        posicion: z.tuple([z.number().int().min(1).max(4), z.number().int().min(1).max(7)]).optional(),
       }),
     ),
     aumentos: z.array(z.string()).default([]),

@@ -4,6 +4,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CopiarCodigo from '../../components/CopiarCodigo.astro';
+import Tablero from '../../components/Tablero.astro';
 import { campeonesRiot, itemsRiot, normalizar } from '../../lib/riot';
 
 export async function getStaticPaths() {
@@ -33,6 +34,9 @@ const campeones = d.campeones.map((c) => {
   <p class="meta">{d.estilo} · Actualizado {d.actualizado.toLocaleDateString('es-MX', { timeZone: 'UTC' })}</p>
 
   {d.codigo && <CopiarCodigo codigo={d.codigo} />}
+
+  <h2>Posicionamiento</h2>
+  <Tablero unidades={campeones.map(({ nombre, imagen, coste, carry, posicion }) => ({ nombre, imagen, coste, carry, posicion }))} />
 
   <h2>Campeones</h2>
   <ul class="campeones">
