@@ -4,6 +4,7 @@
 nombre: Nombre de la comp
 tier: S # S, A, B o C
 estilo: Fast 8
+estado: nueva # opcional: subiendo, bajando o nueva
 set: TFTSet19
 codigo: "pega-aquí-el-código-del-planificador"
 campeones:

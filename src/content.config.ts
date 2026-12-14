@@ -12,6 +12,8 @@ const comps = defineCollection({
     nombre: z.string(),
     tier: z.enum(['S', 'A', 'B', 'C']),
     estilo: z.string(), // Fast 8, Reroll, Lose streak...
+    // Tendencia en el parche actual (opcional): aparece como etiqueta en la tier list.
+    estado: z.enum(['subiendo', 'bajando', 'nueva']).optional(),
     set: z.string(), // ej. "TFTSet19"
     codigo: z.string().optional(), // código del planificador de equipos del juego
     campeones: z.array(

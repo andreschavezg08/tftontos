@@ -1,52 +1,148 @@
 ---
-// Tier list: lee todas las comps y las agrupa por tier.
+// Tier list: lee todas las comps y las agrupa por tier (S, A, B, C).
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { campeonesRiot } from '../../lib/riot';
 
 const riot = await campeonesRiot();
-const imagen = (nombre: string) => riot.get(nombre.toLowerCase())?.imagen;
+const datos = (nombre: string) => riot.get(nombre.toLowerCase());
 
 const comps = await getCollection('comps');
-const tiers = ['S', 'A', 'B', 'C'] as const;
+const tiers = [
+  { tier: 'S', texto: 'Las más fuertes del parche' },
+  { tier: 'A', texto: 'Muy buenas, siempre jugables' },
+  { tier: 'B', texto: 'Buenas si te llegan' },
+  { tier: 'C', texto: 'Situacionales' },
+] as const;
 const porTier = tiers.map((t) => ({
-  tier: t,
-  comps: comps.filter((c) => c.data.tier === t).sort((a, b) => a.data.orden - b.data.orden),
+  ...t,
+  comps: comps.filter((c) => c.data.tier === t.tier).sort((a, b) => a.data.orden - b.data.orden),
 }));
+
+// Estilos de juego que existen, para los botones de filtro.
+const estilos = [...new Set(comps.map((c) => c.data.estilo))].sort();
+
+// Fecha de la comp actualizada más recientemente.
+const ultima = comps.length ? new Date(Math.max(...comps.map((c) => c.data.actualizado.getTime()))) : undefined;
+const sets = [...new Set(comps.map((c) => c.data.set.replace('TFTSet', 'Set ')))];
+
+const etiquetasEstado = { subiendo: '▲ Subiendo', bajando: '▼ Bajando', nueva: 'Nueva' };
 ---
-<Base titulo="Comps" descripcion="Tier list de composiciones de Teamfight Tactics">
-  <h1>Tier list de comps</h1>
+<Base titulo="Tier list de comps" descripcion="Tier list de composiciones de Teamfight Tactics">
+  <header class="cabecera">
+    <div>
+      <h1>Tier list de comps</h1>
+      <p class="meta">
+        {sets.join(', ')}
+        {ultima && <> · Actualizado {ultima.toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'long' })}</>}
+      </p>
+    </div>
+    <nav class="pestanas">
+      <a href="/comps" class="activa">Comps</a>
+      <a href="/items">Items</a>
+      <a href="/aumentos">Aumentos</a>
+    </nav>
+  </header>
 
-  {comps.length === 0 && <p class="pronto">Todavía no hay comps. ¡Pronto!</p>}
+  {estilos.length > 1 && (
+    <div class="filtros" role="group" aria-label="Filtrar por estilo">
+      <button type="button" class="activo" data-estilo="">Todos</button>
+      {estilos.map((e) => <button type="button" data-estilo={e}>{e}</button>)}
+    </div>
+  )}
 
-  {porTier.filter((g) => g.comps.length > 0).map((g) => (
+  {porTier.map((g) => (
     <section class="fila">
-      <div class={`letra tier-${g.tier}`}>{g.tier}</div>
-      <div class="lista">
-        {g.comps.map((c) => (
-          <a class="tarjeta" href={`/comps/${c.id}`}>
-            <h2>{c.data.nombre}</h2>
-            <div class="caras">
-              {c.data.campeones.filter((x) => !x.nivel).map((x) => imagen(x.nombre) && (
-                <img src={imagen(x.nombre)} alt={x.nombre} title={x.nombre} loading="lazy" class={x.carry ? 'carry' : ''} />
-              ))}
-            </div>
-            <p>{c.data.estilo} · Carries: {c.data.campeones.filter((x) => x.carry).map((x) => x.nombre).join(', ') || '—'}</p>
-          </a>
-        ))}
+      <div class={`letra tier-${g.tier}`}>
+        <strong>{g.tier}</strong>
+      </div>
+      <div class="contenido">
+        <p class="subtitulo">{g.tier} Tier · {g.texto}</p>
+        {g.comps.length === 0 && <p class="vacio">Ninguna comp en este tier por ahora.</p>}
+        <div class="lista">
+          {g.comps.map((c) => {
+            const base = c.data.campeones.filter((x) => !x.nivel);
+            const carry = base.find((x) => x.carry) ?? base[0];
+            const fondo = carry && datos(carry.nombre)?.imagen;
+            return (
+              <a class="comp" href={`/comps/${c.id}`} data-estilo={c.data.estilo}>
+                <div class="portada" style={fondo ? `background-image: url(${fondo})` : undefined}>
+                  {c.data.estado && <span class={`estado ${c.data.estado}`}>{etiquetasEstado[c.data.estado]}</span>}
+                  <span class="estilo">{c.data.estilo}</span>
+                </div>
+                <div class="cuerpo">
+                  <h2>{c.data.nombre}</h2>
+                  <div class="caras">
+                    {base.map((x) => {
+                      const r = datos(x.nombre);
+                      return (
+                        <span class={`cara coste-${x.coste ?? r?.coste ?? 0}`} title={x.nombre}>
+                          {r?.imagen ? <img src={r.imagen} alt={x.nombre} loading="lazy" /> : x.nombre.slice(0, 2)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </section>
   ))}
 </Base>
 
+<script>
+  // Filtro por estilo: oculta las comps que no coinciden con el botón elegido.
+  const botones = document.querySelectorAll<HTMLButtonElement>('.filtros button');
+  botones.forEach((b) =>
+    b.addEventListener('click', () => {
+      botones.forEach((x) => x.classList.toggle('activo', x === b));
+      document.querySelectorAll<HTMLElement>('.comp').forEach((c) => {
+        c.hidden = !!b.dataset.estilo && c.dataset.estilo !== b.dataset.estilo;
+      });
+    }),
+  );
+</script>
+
 <style>
-  .fila { display: flex; gap: 1rem; margin: 1.25rem 0; align-items: stretch; }
-  .letra { flex: 0 0 64px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; border-radius: 10px; color: var(--fondo); }
-  .tier-S { background: #ff7f7f; }
-  .tier-A { background: #ffbf7f; }
-  .tier-B { background: #ffdf7f; }
-  .tier-C { background: #bfff7f; }
-  .lista { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
-  .caras { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.5rem 0; }
-  .caras img { width: 36px; height: 36px; object-fit: cover; object-position: 75% 20%; border-radius: 6px; border: 1px solid var(--borde); }
+  .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; border-bottom: 1px solid var(--borde); padding-bottom: 1rem; }
+  .cabecera h1 { margin: 0; }
+  .meta { color: var(--tenue); margin: 0.25rem 0 0; }
+  .pestanas { display: flex; gap: 0.25rem; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 4px; }
+  .pestanas a { padding: 0.4rem 0.9rem; border-radius: 6px; color: var(--tenue); text-decoration: none; font-weight: 600; }
+  .pestanas a.activa { background: var(--borde); color: var(--texto); }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+  .filtros button { background: var(--tarjeta); color: var(--tenue); border: 1px solid var(--borde); border-radius: 999px; padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 600; min-height: 36px; }
+  .filtros button.activo { background: var(--texto); color: var(--fondo); }
+
+  .fila { display: flex; margin: 1rem 0; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+  .letra { flex: 0 0 72px; display: grid; place-items: center; font-size: 2.2rem; color: #10131c; }
+  .tier-S { background: #ff6b6b; } .tier-A { background: #ffa94d; } .tier-B { background: #ffd43b; } .tier-C { background: #8ce99a; }
+  .contenido { flex: 1; padding: 0.75rem; min-width: 0; }
+  .subtitulo { margin: 0 0 0.5rem; color: var(--tenue); font-size: 0.85rem; }
+  .vacio { margin: 0; color: var(--tenue); font-style: italic; font-size: 0.9rem; }
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+
+  .comp[hidden] { display: none; }
+  .comp { display: block; text-decoration: none; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; transition: transform 0.15s, border-color 0.15s; }
+  .comp:hover { transform: translateY(-2px); border-color: var(--tenue); }
+  .portada { position: relative; height: 96px; background: #232c45 center 20% / cover; }
+  .portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--fondo)); }
+  .estilo, .estado { position: absolute; z-index: 1; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 4px; }
+  .estilo { right: 6px; top: 6px; background: rgba(0, 0, 0, 0.7); }
+  .estado { left: 6px; top: 6px; }
+  .estado.subiendo { background: #2b8a3e; } .estado.bajando { background: #c92a2a; } .estado.nueva { background: #1971c2; }
+  .cuerpo { padding: 0 0.6rem 0.6rem; margin-top: -0.6rem; position: relative; }
+  .cuerpo h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .caras { display: flex; flex-wrap: wrap; gap: 3px; }
+  .cara { width: 27px; height: 27px; border-radius: 5px; overflow: hidden; border: 2px solid #6b7385; display: grid; place-items: center; font-size: 0.65rem; background: #232c45; }
+  .cara img { width: 100%; height: 100%; object-fit: cover; object-position: 75% 20%; }
+  .cara.coste-2 { border-color: #1db954; } .cara.coste-3 { border-color: #2d8cf0; }
+  .cara.coste-4 { border-color: #b23cf0; } .cara.coste-5 { border-color: #f0b232; }
+
+  @media (max-width: 600px) {
+    .letra { flex-basis: 48px; font-size: 1.6rem; }
+  }
 </style>
