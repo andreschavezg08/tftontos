@@ -6,6 +6,7 @@ import Base from '../../layouts/Base.astro';
 import CopiarCodigo from '../../components/CopiarCodigo.astro';
 import Tablero from '../../components/Tablero.astro';
 import TarjetaCampeon from '../../components/TarjetaCampeon.astro';
+import IconoLvlUp from '../../components/IconoLvlUp.astro';
 import { campeonesRiot, itemsRiot, normalizar } from '../../lib/riot';
 
 export async function getStaticPaths() {
@@ -51,17 +52,21 @@ const nivelesExtra = [...new Set(extras.map((c) => c.nivel!))].sort();
     ))}
   </ul>
 
-  {nivelesExtra.map((n) => (
+  {nivelesExtra.length > 0 && (
     <>
-      <h2>Nivel {n}</h2>
-      <p class="meta">Agrégalos al llegar a nivel {n}.</p>
-      <ul class="campeones">
-        {extras.filter((c) => c.nivel === n).map((c) => (
-          <TarjetaCampeon c={c} />
-        ))}
-      </ul>
+      <h2 class="lvl-up"><IconoLvlUp /> LVL UP</h2>
+      {nivelesExtra.map((n) => (
+        <>
+          <h3>Nivel {n}</h3>
+          <ul class="campeones">
+            {extras.filter((c) => c.nivel === n).map((c) => (
+              <TarjetaCampeon c={c} />
+            ))}
+          </ul>
+        </>
+      ))}
     </>
-  ))}
+  )}
 
   {d.aumentos.length > 0 && (
     <>
@@ -76,6 +81,8 @@ const nivelesExtra = [...new Set(extras.map((c) => c.nivel!))].sort();
 
 <style>
   .meta { color: var(--tenue); }
+  .lvl-up { color: var(--oro); letter-spacing: 0.04em; }
+  h3 { color: var(--tenue); font-size: 1rem; margin: 0.5rem 0; }
   .badge { font-size: 0.9rem; padding: 0.15rem 0.6rem; border-radius: 6px; color: var(--fondo); vertical-align: middle; }
   .tier-S { background: #ff7f7f; } .tier-A { background: #ffbf7f; } .tier-B { background: #ffdf7f; } .tier-C { background: #bfff7f; }
   .campeones { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
